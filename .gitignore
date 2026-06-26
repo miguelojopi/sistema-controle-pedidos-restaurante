@@ -1,0 +1,19 @@
+## .NET
+bin/
+obj/
+*.user
+*.suo
+*.cache
+*.log
+
+## IDE
+.vs/
+.vscode/
+*.sln.docstates
+
+## Mac
+.DS_Store
+Thumbs.db
+
+## Claude
+.claude/

@@ -1,0 +1,42 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: restaurante_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root1234
+      MYSQL_DATABASE: RestauranteDB
+      MYSQL_USER: restaurante
+      MYSQL_PASSWORD: rest1234
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./db/01_create_tables.sql:/docker-entrypoint-initdb.d/01_create_tables.sql
+      - ./db/02_indexes.sql:/docker-entrypoint-initdb.d/02_indexes.sql
+      - ./db/03_views.sql:/docker-entrypoint-initdb.d/03_views.sql
+      - ./db/04_stored_procedures.sql:/docker-entrypoint-initdb.d/04_stored_procedures.sql
+      - ./db/05_triggers.sql:/docker-entrypoint-initdb.d/05_triggers.sql
+      - ./db/06_seed.sql:/docker-entrypoint-initdb.d/06_seed.sql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-proot1234"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: restaurante_phpmyadmin
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      PMA_HOST: mysql
+      PMA_USER: restaurante
+      PMA_PASSWORD: rest1234
+    ports:
+      - "8080:80"
+
+volumes:
+  mysql_data:
